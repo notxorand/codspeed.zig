@@ -1,0 +1,30 @@
+# build outputs
+.zig-cache
+zig-pkg
+zig-out
+target
+Cargo.lock
+node_modules
+dist
+./main
+**/build
+
+# Bazel output
+**/bazel-*
+
+# misc
+.DS_Store
+*.pem
+.direnv
+
+# debug
+*.log
+*.tmp
+zig-watch*
+
+# local env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
