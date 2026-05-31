@@ -1,8 +1,8 @@
 const std = @import("std");
 
-// We have to use c_char here, otherwise we redeclare it and cast u8 to char which results in
+// We have to use u8 here, otherwise we redeclare it and cast u8 to char which results in
 // additional warnings (-Wbuiltin-declaration-mismatch and -Wpointer-sign).
-extern "c" fn printf(format: [*c]const c_char, ...) c_int;
+extern "c" fn printf(format: [*c]const u8, ...) c_int;
 
 pub const LogLevel = enum(u8) {
     Debug = 0,
@@ -28,7 +28,7 @@ fn logWithPrefix(comptime level: LogLevel, comptime fmt: []const u8, args: anyty
     };
 
     const msg = std.fmt.bufPrint(buffer[0 .. buffer.len - 1], prefix_fmt, args) catch {
-        _ = printf(@as([*c]const c_char, @ptrCast("[ERROR] logger formatting failed\n")));
+        _ = printf(@as([*c]const u8, @ptrCast("[ERROR] logger formatting failed\n")));
         return;
     };
 
@@ -36,7 +36,7 @@ fn logWithPrefix(comptime level: LogLevel, comptime fmt: []const u8, args: anyty
     buffer[msg.len] = 0;
 
     // Print the formatted message (printf with only format string, no args)
-    _ = printf(@as([*c]const c_char, @ptrCast(msg.ptr)));
+    _ = printf(@as([*c]const u8, @ptrCast(msg.ptr)));
 }
 
 pub fn debug(comptime fmt: []const u8, args: anytype) void {

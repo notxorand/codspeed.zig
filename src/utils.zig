@@ -4,7 +4,7 @@ const builtin = @import("builtin");
 const c = @cImport(@cInclude("time.h"));
 const errno = @cImport(@cInclude("errno.h"));
 
-extern "c" fn printf(format: [*c]const c_char, ...) c_int;
+extern "c" fn printf(format: [*c]const u8, ...) c_int;
 
 // Win32 Sleep takes milliseconds. Declared here (not pulled from std.os.windows)
 // because std uses inline syscalls / per-arch glue we don't want in transpiled C.
@@ -13,12 +13,12 @@ extern "kernel32" fn Sleep(dwMilliseconds: u32) callconv(.winapi) void;
 // Note: Using printf to avoid the extra code from std.log/std.debug. Those won't
 // compile because they are internally using syscalls (for Mutexes) which aren't cross-platform.
 //
-// This wrapper converts Zig string literals to null-terminated c_char arrays and handles
+// This wrapper converts Zig string literals to null-terminated u8 arrays and handles
 // variadic argument forwarding to the C printf function.
 pub fn print(comptime fmt: []const u8, args: anytype) void {
-    // Create a comptime null-terminated c_char array from the format string
+    // Create a comptime null-terminated u8 array from the format string
     const fmt_z = comptime blk: {
-        var buf: [fmt.len:0]c_char = undefined;
+        var buf: [fmt.len:0]u8 = undefined;
         for (fmt, 0..) |byte, i| {
             buf[i] = byte;
         }

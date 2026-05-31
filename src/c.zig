@@ -18,7 +18,7 @@ fn getIo() std.Io {
 }
 
 /// Cast a C char pointer to a u8 pointer for internal Zig usage.
-fn toU8(ptr: []const c_char) []const u8 {
+fn toU8(ptr: []const u8) []const u8 {
     return @ptrCast(ptr);
 }
 
@@ -72,7 +72,7 @@ pub fn instrument_hooks_stop_benchmark(hooks: ?*InstrumentHooks) u8 {
     return 0;
 }
 
-pub fn instrument_hooks_set_executed_benchmark(hooks: ?*InstrumentHooks, pid: i32, uri: []const c_char) u8 {
+pub fn instrument_hooks_set_executed_benchmark(hooks: ?*InstrumentHooks, pid: i32, uri: []const u8) u8 {
     if (hooks) |h| {
         h.instrument.set_executed_benchmark(pid, toU8(uri)) catch {
             return 1;
@@ -82,11 +82,11 @@ pub fn instrument_hooks_set_executed_benchmark(hooks: ?*InstrumentHooks, pid: i3
 }
 
 // Deprecated: use instrument_hooks_set_executed_benchmark instead
-pub fn instrument_hooks_executed_benchmark(hooks: ?*InstrumentHooks, pid: i32, uri: []const c_char) u8 {
+pub fn instrument_hooks_executed_benchmark(hooks: ?*InstrumentHooks, pid: i32, uri: []const u8) u8 {
     return instrument_hooks_set_executed_benchmark(hooks, pid, uri);
 }
 
-pub fn instrument_hooks_set_integration(hooks: ?*InstrumentHooks, name: []const c_char, version: []const c_char) u8 {
+pub fn instrument_hooks_set_integration(hooks: ?*InstrumentHooks, name: []const u8, version: []const u8) u8 {
     if (hooks) |h| {
         h.instrument.set_integration(toU8(name), toU8(version)) catch {
             return 1;
@@ -156,9 +156,9 @@ pub fn instrument_hooks_current_timestamp() u64 {
 
 pub fn instrument_hooks_set_environment(
     hooks: ?*InstrumentHooks,
-    section_name: []const c_char,
-    key: []const c_char,
-    value: []const c_char,
+    section_name: []const u8,
+    key: []const u8,
+    value: []const u8,
 ) u8 {
     if (section_name == null or key == null or value == null) return 1;
     if (hooks) |h| {
@@ -170,9 +170,9 @@ pub fn instrument_hooks_set_environment(
 
 pub fn instrument_hooks_set_environment_list(
     hooks: ?*InstrumentHooks,
-    section_name: []const c_char,
-    key: []const c_char,
-    values: []const []const c_char,
+    section_name: []const u8,
+    key: []const u8,
+    values: []const []const u8,
     count: u32,
 ) u8 {
     if (section_name == null or key == null or values == null) return 1;
@@ -190,7 +190,7 @@ pub fn instrument_hooks_set_environment_list(
     return 1;
 }
 
-pub fn instrument_hooks_callgrind_add_obj_skip(io: std.Io, path: ?[]const c_char) u8 {
+pub fn instrument_hooks_callgrind_add_obj_skip(io: std.Io, path: ?[]const u8) u8 {
     if (path == null) return 1;
     if (comptime builtin.os.tag != .linux and builtin.os.tag != .macos) return 0;
 
