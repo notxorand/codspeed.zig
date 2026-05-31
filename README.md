@@ -13,7 +13,7 @@ Credit: [james-elicx/codspeed-zig](https://github.com/james-elicx/codspeed-zig)
 Add the library to your Zig project.
 
 ```bash
-zig fetch --save git+https://github.com/notxorand/codspeed-zig
+zig fetch --save git+https://github.com/notxorand/codspeed.zig
 ```
 
 Then, in your `build.zig`, add the library to your exe or lib target.
@@ -33,7 +33,7 @@ const Codspeed = @import("codspeed");
 pub fn main() !void {
     const alloc = std.heap.c_allocator; // or std.heap.page_allocator
 
-    const codspeed = Codspeed.init(alloc, "src/benchmarks.zig");
+    const codspeed = Codspeed.init(allocator, "src/benchmarks.zig");
     defer codspeed.deinit();
 
     try codspeed.bench("benchmark_name", benchmarkThisCode);
@@ -56,9 +56,9 @@ You can manually start and stop the instrumentation around a code block for more
 ```zig
 const Codspeed = @import("codspeed");
 
-pub fn main() !void {
-    const alloc = std.heap.c_allocator; // or std.heap.page_allocator
-
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.gpa;
+    
     const codspeed = Codspeed.init(alloc, "src/benchmarks.zig");
     defer codspeed.deinit();
 
@@ -73,8 +73,7 @@ pub fn main() !void {
 
 ## Recommendations
 
-- Use `std.heap.c_allocator` for benchmarks. It will provide more stable and consistent results.
-- Avoid benchmarking logic that involves system calls. They cannot be reliably instrumented and will often be excluded in Codspeed's dashboard. For instance, do file I/O operations outside of the benchmarked code.
++ Avoid benchmarking logic that involves system calls. They cannot be reliably instrumented and will often be excluded in Codspeed's dashboard. For instance, do file I/O operations outside of the benchmarked code.
 
 ## Known Issues
 
